@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gamezone/core/themes/colors.dart';
+import 'package:gamezone/presentation/common_widgets/glass_container.dart';
+import 'package:gamezone/presentation/screens/create_customer_screen/widget/customer_details_card.dart';
 
 // -----------------------------------------------------------------------------
 // Local screen state
@@ -64,47 +67,63 @@ class CreateCustomerScreen extends ConsumerWidget {
     final colors = theme.colorScheme;
 
     return Scaffold(
-      backgroundColor: colors.surface,
       appBar: AppBar(
-        title: const Text(
-          'NEW SESSION',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-        ),
-        leading: IconButton(
-          tooltip: 'Go back',
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Help',
-            icon: const Icon(Icons.help_outline),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Help information is not connected yet.'),
+        automaticallyImplyLeading: false,
+        title: Row(
+          children: [
+            InkWell(
+              focusColor: Colors.transparent,
+              splashColor: Colors.transparent,
+              highlightColor: Colors.transparent,
+              hoverColor: Colors.transparent,
+              onTap: () {
+                Navigator.pop(context);
+              },
+              child: GlassContainer(
+                padding: const EdgeInsets.all(8),
+                borderRadius: BorderRadius.circular(360),
+                border: Border.all(color: AppColors.appWhite),
+                child: Icon(
+                  Icons.arrow_back_ios_new_sharp,
+                  color: AppColors.appWhite,
+                  size: 24,
                 ),
-              );
-            },
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: CircleAvatar(
-              radius: 17,
-              backgroundColor: colors.primaryContainer,
-              child: Icon(
-                Icons.person,
-                size: 19,
-                color: colors.onPrimaryContainer,
               ),
             ),
+            const SizedBox(width: 12),
+            const Text(
+              'Game Zone',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 22,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ],
+        ),
+        toolbarHeight: 70.0,
+        elevation: 0,
+        foregroundColor: Colors.white,
+
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF1A2980), Color(0xFF26D0CE)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(10),
+              bottomRight: Radius.circular(10),
+            ),
           ),
-        ],
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          padding: const EdgeInsets.all(10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -114,7 +133,7 @@ class CreateCustomerScreen extends ConsumerWidget {
                 context: context,
               ),
               SizedBox(height: 6.h),
-              _buildCustomerDetails(context),
+              CustomerDetailsCard(),
               const SizedBox(height: 24),
               _buildFieldLabel(
                 'GAME & ALLOCATION',
@@ -221,99 +240,13 @@ class CreateCustomerScreen extends ConsumerWidget {
       width: double.infinity,
       padding: padding ?? const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _cardColor(context),
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .05),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _borderColor(context)),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .15),
+        ),
       ),
       child: child,
-    );
-  }
-
-  Widget _buildCustomerDetails(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return _panel(
-      context,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildDetailRow(
-            context,
-            Icons.person_outline,
-            'Customer name',
-            'Enter customer name',
-          ),
-          Divider(height: 24, color: colorScheme.outlineVariant),
-          _buildDetailRow(
-            context,
-            Icons.phone_outlined,
-            'Phone number',
-            'Enter phone number',
-            isPhone: true,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(
-    BuildContext context,
-    IconData icon,
-    String label,
-    String hint, {
-    bool isPhone = false,
-  }) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Icon(icon, color: colorScheme.primary, size: 22),
-        const SizedBox(width: 12),
-
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 4),
-
-              TextField(
-                keyboardType: isPhone
-                    ? TextInputType.phone
-                    : TextInputType.name,
-                textInputAction: isPhone
-                    ? TextInputAction.done
-                    : TextInputAction.next,
-                decoration: InputDecoration(
-                  hintText: hint,
-                  hintStyle: TextStyle(
-                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-                    fontSize: 14,
-                  ),
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 6),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                ),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 
