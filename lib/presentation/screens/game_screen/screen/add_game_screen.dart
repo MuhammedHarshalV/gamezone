@@ -4,8 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gamezone/controller/add_game_controller/add_game_controller.dart';
 import 'package:gamezone/core/themes/colors.dart';
 import 'package:gamezone/presentation/common_widgets/glass_container.dart';
-import 'package:gamezone/presentation/screens/add_game_screen/widget/amount_card.dart';
-import 'package:gamezone/presentation/screens/add_game_screen/widget/image_upload_card.dart';
+import 'package:gamezone/presentation/screens/game_screen/widget/amount_card.dart';
+import 'package:gamezone/presentation/screens/game_screen/widget/image_upload_card.dart';
 
 class AddGameScreen extends ConsumerWidget {
   const AddGameScreen({super.key});

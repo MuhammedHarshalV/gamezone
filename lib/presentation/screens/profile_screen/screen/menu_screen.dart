@@ -5,7 +5,7 @@ import 'package:gamezone/presentation/common_widgets/glass_container.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gamezone/presentation/screens/add_game_screen/screen/add_game_screen.dart';
+import 'package:gamezone/presentation/screens/game_screen/screen/add_game_screen.dart';
 import 'package:gamezone/presentation/screens/snack_screen/screen/add_snack_screen.dart';
 import 'package:gamezone/presentation/screens/profile_screen/widget/game_card.dart';
 import 'package:gamezone/presentation/screens/profile_screen/widget/snack_card.dart';
@@ -44,7 +44,7 @@ class MenuScreen extends ConsumerWidget {
             ),
             const SizedBox(width: 12),
             const Text(
-              'FinanceTrack',
+              'Game Zone',
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -73,120 +73,129 @@ class MenuScreen extends ConsumerWidget {
         ),
       ),
 
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: InkWell(
-                    focusColor: Colors.transparent,
-                    splashColor: Colors.transparent,
-                    highlightColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => AddGameScreen(),
-                        ),
-                      );
-                    },
-                    child: _buildAddButton(
-                      context: context,
-                      icon: Icons.gamepad_outlined,
-                      label: '+ ADD GAME',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: InkWell(
-                    focusColor: Colors.transparent,
-                    splashColor: Colors.transparent,
-                    highlightColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => AddSnackScreen(),
-                        ),
-                      );
-                    },
-                    child: _buildAddButton(
-                      context: context,
-                      icon: Icons.fastfood_outlined,
-                      label: '+ ADD\nSNACK',
-                      isMultiLine: true,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 16.h),
-            Row(
-              children: [
-                Expanded(
-                  child: InkWell(
-                    focusColor: Colors.transparent,
-                    splashColor: Colors.transparent,
-                    highlightColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    onTap: () {
-                      menuController.updateState(gameORsnack: 0);
-                    },
-                    child: _buildStatusCard(
-                      context: context,
-                      icon: Icons.gamepad,
-                      title: 'GAMES',
-                      subtitle: ' ${menuState.gameList.length} Available',
-                      badgeText: menuState.gameORsnack == 0 ? 'ACTIVE' : "GAME",
-                      isActive: menuState.gameORsnack == 0
-                          ? true
-                          : false, // Triggers the glowing cyan border
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: InkWell(
-                    focusColor: Colors.transparent,
-                    splashColor: Colors.transparent,
-                    highlightColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    onTap: () {
-                      menuController.updateState(gameORsnack: 1);
-                    },
-                    child: _buildStatusCard(
-                      context: context,
-                      icon: Icons.local_cafe_outlined,
-                      title: 'SNACKS',
-                      subtitle: ' ${menuState.snackList.length} Available',
-                      badgeText: menuState.gameORsnack == 1
-                          ? "ACTICE"
-                          : 'STORE',
-                      isActive: menuState.gameORsnack == 1 ? true : false,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          await menuController.getMenuData();
+        },
 
-            SizedBox(height: 16.h),
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemBuilder: (context, index) => menuState.gameORsnack == 0
-                  ? GameCard(index: index)
-                  : SnackCard(index: index),
-              separatorBuilder: (context, index) => SizedBox(height: 5.h),
-              itemCount: menuState.gameORsnack == 0
-                  ? menuState.gameList.length
-                  : menuState.snackList.length,
-            ),
-          ],
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      focusColor: Colors.transparent,
+                      splashColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => AddGameScreen(),
+                          ),
+                        );
+                      },
+                      child: _buildAddButton(
+                        context: context,
+                        icon: Icons.gamepad_outlined,
+                        label: '+ ADD GAME',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: InkWell(
+                      focusColor: Colors.transparent,
+                      splashColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => AddSnackScreen(),
+                          ),
+                        );
+                      },
+                      child: _buildAddButton(
+                        context: context,
+                        icon: Icons.fastfood_outlined,
+                        label: '+ ADD\nSNACK',
+                        isMultiLine: true,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 16.h),
+              Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      focusColor: Colors.transparent,
+                      splashColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      onTap: () {
+                        menuController.updateState(gameORsnack: 0);
+                      },
+                      child: _buildStatusCard(
+                        context: context,
+                        icon: Icons.gamepad,
+                        title: 'GAMES',
+                        subtitle: ' ${menuState.gameList.length} Available',
+                        badgeText: menuState.gameORsnack == 0
+                            ? 'ACTIVE'
+                            : "GAME",
+                        isActive: menuState.gameORsnack == 0
+                            ? true
+                            : false, // Triggers the glowing cyan border
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: InkWell(
+                      focusColor: Colors.transparent,
+                      splashColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      onTap: () {
+                        menuController.updateState(gameORsnack: 1);
+                      },
+                      child: _buildStatusCard(
+                        context: context,
+                        icon: Icons.local_cafe_outlined,
+                        title: 'SNACKS',
+                        subtitle: ' ${menuState.snackList.length} Available',
+                        badgeText: menuState.gameORsnack == 1
+                            ? "ACTICE"
+                            : 'STORE',
+                        isActive: menuState.gameORsnack == 1 ? true : false,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              SizedBox(height: 16.h),
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (context, index) => menuState.gameORsnack == 0
+                    ? GameCard(index: index)
+                    : SnackCard(index: index),
+                separatorBuilder: (context, index) => SizedBox(height: 5.h),
+                itemCount: menuState.gameORsnack == 0
+                    ? menuState.gameList.length
+                    : menuState.snackList.length,
+              ),
+            ],
+          ),
         ),
       ),
     );

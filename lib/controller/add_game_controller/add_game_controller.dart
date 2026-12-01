@@ -149,21 +149,39 @@ class GameController extends StateNotifier<GameState> {
 
     List games = box.get('games', defaultValue: []);
 
-    final game = HiveGameModel(
-      gameName: state.gameName,
-      standard30Price: state.standard30Price,
-      standard60Price: state.standard60Price,
-      extension30Price: state.extension30Price,
-      extension60Price: state.extension60Price,
-      gameImage: state.gameImage,
+    games.add(
+      HiveGameModel(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        gameName: state.gameName,
+        standard30Price: state.standard30Price,
+        standard60Price: state.standard60Price,
+        extension30Price: state.extension30Price,
+        extension60Price: state.extension60Price,
+        gameImage: state.gameImage,
+      ).toMap(),
     );
-
-    games.add(game.toMap());
 
     await box.put('games', games);
 
     log('Game added successfully');
     clearState();
+  }
+
+  // Delete games
+  Future<void> deleteGame(int index) async {
+    final box = await Hive.openBox('gameTable');
+
+    List games = box.get('games', defaultValue: []);
+
+    if (index < 0 || index >= games.length) {
+      return;
+    }
+
+    games.removeAt(index);
+
+    await box.put('games', games);
+
+    log('Game deleted successfully');
   }
 
   @override

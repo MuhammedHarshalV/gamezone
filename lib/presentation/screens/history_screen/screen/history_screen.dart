@@ -61,7 +61,7 @@ class HistoryScreen extends ConsumerWidget {
                 ),
                 SizedBox(width: 12),
                 const Text(
-                  'FinanceTrack',
+                  'Game Zone',
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

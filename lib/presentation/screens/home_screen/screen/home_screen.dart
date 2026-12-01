@@ -69,7 +69,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(width: 12),
                 const Text(
-                  'FinanceTrack',
+                  'Game Zone',
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

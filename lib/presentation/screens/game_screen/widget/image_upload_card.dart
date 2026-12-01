@@ -54,45 +54,60 @@ class UploadArea extends ConsumerWidget {
             radius: 1.5,
           ),
         ),
-        child: addGameState.gameImage.isNotEmpty
-            ? Image.file(File(addGameState.gameImage), fit: BoxFit.fill)
-            : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF2A2D39)
-                          : const Color(0xFFE5E7EB),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.cloud_upload_outlined,
-                      color: colorScheme.primary,
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Upload Game Theme Photo',
-                    style: TextStyle(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'PNG, JPG, JPEG, WEBP files',
-                    style: TextStyle(
-                      color: colorScheme.onSurfaceVariant,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child:
+              addGameState.gameImage.isNotEmpty &&
+                  File(addGameState.gameImage).existsSync()
+              ? Image.file(
+                  File(addGameState.gameImage),
+                  width: double.infinity,
+                  height: 200.h,
+                  fit: BoxFit.fitWidth,
+                  errorBuilder: (context, error, stackTrace) {
+                    return _buildUploadPlaceholder(context);
+                  },
+                )
+              : _buildUploadPlaceholder(context),
+        ),
       ),
+    );
+  }
+
+  Widget _buildUploadPlaceholder(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF2A2D39) : const Color(0xFFE5E7EB),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            Icons.cloud_upload_outlined,
+            color: colorScheme.primary,
+            size: 28,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Upload Game Theme Photo',
+          style: TextStyle(
+            color: colorScheme.onSurface,
+            fontWeight: FontWeight.bold,
+            fontSize: 15,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'PNG, JPG, JPEG, WEBP files',
+          style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 12),
+        ),
+      ],
     );
   }
 }

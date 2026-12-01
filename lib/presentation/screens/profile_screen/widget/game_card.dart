@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gamezone/controller/_menu_controller/menu_controller.dart';
+import 'package:gamezone/controller/add_game_controller/add_game_controller.dart';
+import 'package:gamezone/core/themes/colors.dart';
+import 'package:gamezone/presentation/screens/game_screen/screen/edit_game_screen.dart';
 
 class GameCard extends ConsumerWidget {
   final int index;
@@ -35,7 +38,7 @@ class GameCard extends ConsumerWidget {
     const purpleColor = Color(0xFFAA65D9);
 
     final menuState = ref.watch(menuProvider);
-    final menuController = ref.read(menuProvider.notifier);
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -44,7 +47,7 @@ class GameCard extends ConsumerWidget {
         border: Border.all(color: borderColor, width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.10 : 0.04),
+            color: Colors.black.withValues(alpha: isDark ? 0.10 : 0.04),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -151,6 +154,18 @@ class GameCard extends ConsumerWidget {
               Column(
                 children: [
                   _buildActionButton(
+                    onPressed: () async {
+                      final result = await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => EditGameScreen(index: index),
+                        ),
+                      );
+
+                      if (result == true) {
+                        await ref.read(menuProvider.notifier).getGames();
+                      }
+                    },
                     icon: Icons.edit_outlined,
                     isDark: isDark,
                     innerColor: innerColor,
@@ -158,10 +173,18 @@ class GameCard extends ConsumerWidget {
                   ),
                   const SizedBox(height: 7),
                   _buildActionButton(
+                    onPressed: () async {
+                      final confirm = await showDeleteGameConfirmation(context);
+
+                      if (confirm) {
+                        ref.read(gameProvider.notifier).deleteGame(index);
+                        ref.read(menuProvider.notifier).getGames();
+                      }
+                    },
                     icon: Icons.delete_outline,
                     isDark: isDark,
                     innerColor: innerColor,
-                    subtitleColor: subtitleColor,
+                    subtitleColor: AppColors.appRed,
                   ),
                 ],
               ),
@@ -221,6 +244,7 @@ class GameCard extends ConsumerWidget {
     required bool isDark,
     required Color innerColor,
     required Color subtitleColor,
+    required VoidCallback onPressed,
   }) {
     return Container(
       width: 34.h,
@@ -231,7 +255,7 @@ class GameCard extends ConsumerWidget {
       ),
       child: IconButton(
         icon: Icon(icon, color: subtitleColor, size: 17),
-        onPressed: () {},
+        onPressed: onPressed,
         padding: EdgeInsets.zero,
       ),
     );
@@ -350,5 +374,73 @@ class GameCard extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Future<bool> showDeleteGameConfirmation(BuildContext context) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Row(
+            children: [
+              const Icon(Icons.delete_outline, color: Color(0xFFE57373)),
+              const SizedBox(width: 10),
+              Text(
+                'Delete Game?',
+                style: TextStyle(
+                  color: isDark ? Colors.white : const Color(0xFF1E293B),
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            'Are you sure you want to delete this game? This action cannot be undone.',
+            style: TextStyle(
+              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF64748B),
+              fontSize: 14,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context, false);
+              },
+              child: Text(
+                'Cancel',
+                style: TextStyle(
+                  color: isDark
+                      ? const Color(0xFF94A3B8)
+                      : const Color(0xFF64748B),
+                ),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFE05252),
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onPressed: () {
+                Navigator.pop(context, true);
+              },
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+
+    return result ?? false;
   }
 }
