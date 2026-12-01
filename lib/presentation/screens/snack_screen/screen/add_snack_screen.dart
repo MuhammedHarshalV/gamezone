@@ -171,13 +171,13 @@ class AddSnackScreen extends ConsumerWidget {
                 },
                 icon: Icon(
                   Icons.add_circle_outline,
-                  color: colorScheme.onSurface,
+                  color: AppColors.appWhite,
                   size: 20,
                 ),
                 label: Text(
                   'ADD SNACK',
                   style: TextStyle(
-                    color: colorScheme.onSurface,
+                    color: AppColors.appWhite,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.2,
                   ),

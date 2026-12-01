@@ -1,6 +1,6 @@
 import 'package:gamezone/controller/create_expense_controller/create_expense_controller.dart';
 
-import 'package:gamezone/presentation/screens/create_screen/widget/category_popup.dart';
+import 'package:gamezone/presentation/screens/create_customer_screen/widget/category_popup.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

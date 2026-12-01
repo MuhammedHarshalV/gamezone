@@ -174,13 +174,13 @@ class EditSnackScreen extends ConsumerWidget {
                 },
                 icon: Icon(
                   Icons.add_circle_outline,
-                  color: colorScheme.onSurface,
+                  color: AppColors.appWhite,
                   size: 20,
                 ),
                 label: Text(
                   'UPDATE SNACK',
                   style: TextStyle(
-                    color: colorScheme.onSurface,
+                    color: AppColors.appWhite,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.2,
                   ),

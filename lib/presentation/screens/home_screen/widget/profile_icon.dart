@@ -1,6 +1,6 @@
 import 'package:gamezone/core/themes/colors.dart';
 import 'package:gamezone/presentation/common_widgets/glass_container.dart';
-import 'package:gamezone/presentation/screens/profile_screen/screen/menu_screen.dart';
+import 'package:gamezone/presentation/screens/menu_screen/screen/menu_screen.dart';
 import 'package:flutter/material.dart';
 
 class ProfileIcon extends StatelessWidget {

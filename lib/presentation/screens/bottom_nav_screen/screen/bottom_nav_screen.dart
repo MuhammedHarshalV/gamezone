@@ -4,7 +4,7 @@ import 'package:gamezone/controller/bottom_nav_controller/bottom_nav_controller.
 
 import 'package:gamezone/presentation/common_widgets/glass_container.dart';
 import 'package:gamezone/presentation/screens/bottom_nav_screen/widget/bottom_nav_items.dart';
-import 'package:gamezone/presentation/screens/create_screen/screen/create_screen.dart';
+import 'package:gamezone/presentation/screens/create_customer_screen/screen/create_customer_screen.dart';
 import 'package:gamezone/presentation/screens/history_screen/screen/history_screen.dart';
 import 'package:gamezone/presentation/screens/home_screen/screen/home_screen.dart';
 import 'package:flutter/material.dart';
@@ -44,7 +44,7 @@ class BottomNavScreen extends ConsumerWidget {
                   await Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const NewTransactionScreen(),
+                      builder: (_) => const CreateCustomerScreen(),
                     ),
                   );
 

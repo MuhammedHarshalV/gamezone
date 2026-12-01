@@ -3,7 +3,7 @@ import 'package:gamezone/controller/home_screen/home_screen_controller.dart';
 import 'package:gamezone/core/constants/icon_constants.dart';
 import 'package:gamezone/core/themes/colors.dart';
 
-import 'package:gamezone/presentation/screens/create_screen/screen/create_screen.dart';
+import 'package:gamezone/presentation/screens/create_customer_screen/screen/create_customer_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -139,8 +139,7 @@ class ExpenseIncomeCards extends ConsumerWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) =>
-                            NewTransactionScreen(index: index),
+                        builder: (context) => CreateCustomerScreen(),
                       ),
                     );
                     createController.updateState(

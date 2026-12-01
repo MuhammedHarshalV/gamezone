@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gamezone/presentation/screens/game_screen/screen/add_game_screen.dart';
 import 'package:gamezone/presentation/screens/snack_screen/screen/add_snack_screen.dart';
-import 'package:gamezone/presentation/screens/profile_screen/widget/game_card.dart';
-import 'package:gamezone/presentation/screens/profile_screen/widget/snack_card.dart';
+import 'package:gamezone/presentation/screens/menu_screen/widget/game_card.dart';
+import 'package:gamezone/presentation/screens/menu_screen/widget/snack_card.dart';
 
 class MenuScreen extends ConsumerWidget {
   const MenuScreen({super.key});

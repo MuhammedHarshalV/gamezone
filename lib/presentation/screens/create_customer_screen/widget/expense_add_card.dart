@@ -1,7 +1,7 @@
-import 'package:gamezone/presentation/screens/create_screen/widget/category_card.dart';
-import 'package:gamezone/presentation/screens/create_screen/widget/description_card.dart';
-import 'package:gamezone/presentation/screens/create_screen/widget/expense_income_card.dart';
-import 'package:gamezone/presentation/screens/create_screen/widget/priority_card.dart';
+import 'package:gamezone/presentation/screens/create_customer_screen/widget/category_card.dart';
+import 'package:gamezone/presentation/screens/create_customer_screen/widget/description_card.dart';
+import 'package:gamezone/presentation/screens/create_customer_screen/widget/expense_income_card.dart';
+import 'package:gamezone/presentation/screens/create_customer_screen/widget/priority_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
