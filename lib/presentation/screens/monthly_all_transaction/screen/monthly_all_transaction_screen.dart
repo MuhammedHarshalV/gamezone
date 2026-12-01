@@ -3,7 +3,6 @@ import 'package:gamezone/controller/home_screen/home_screen_controller.dart';
 import 'package:gamezone/core/themes/colors.dart';
 import 'package:gamezone/presentation/common_widgets/glass_container.dart';
 
-import 'package:gamezone/presentation/screens/home_screen/widget/expense_income_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -240,15 +239,6 @@ class MonthlyAllTransactionScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            sliver: SliverList.separated(
-              itemBuilder: (context, index) => ExpenseIncomeCards(index: index),
-              // ignore: unnecessary_underscores
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemCount: homeState.expenseList.length,
             ),
           ),
         ],

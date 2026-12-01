@@ -3,8 +3,8 @@ import 'package:gamezone/presentation/common_widgets/glass_container.dart';
 import 'package:gamezone/presentation/screens/menu_screen/screen/menu_screen.dart';
 import 'package:flutter/material.dart';
 
-class ProfileIcon extends StatelessWidget {
-  const ProfileIcon({super.key});
+class MenuIcon extends StatelessWidget {
+  const MenuIcon({super.key});
 
   @override
   Widget build(BuildContext context) {

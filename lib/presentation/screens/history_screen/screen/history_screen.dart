@@ -1,6 +1,6 @@
 import 'package:gamezone/controller/home_screen/home_screen_controller.dart';
 import 'package:gamezone/presentation/screens/history_screen/widget/monthly_card.dart';
-import 'package:gamezone/presentation/screens/home_screen/widget/profile_icon.dart';
+import 'package:gamezone/presentation/screens/home_screen/widget/menu_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -71,7 +71,6 @@ class HistoryScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            actions: [ProfileIcon()],
           ),
           homeState.monthExpense.isEmpty
               ? SliverFillRemaining(

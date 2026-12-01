@@ -1,17 +1,7 @@
-import 'package:gamezone/controller/home_screen/home_screen_controller.dart';
-
-import 'package:gamezone/core/themes/colors.dart';
-
-import 'package:gamezone/presentation/screens/home_screen/widget/monyhly_expense_container.dart';
-import 'package:gamezone/presentation/screens/home_screen/widget/expense_income_card.dart';
-import 'package:gamezone/presentation/screens/home_screen/widget/marcket_overview_card.dart';
-import 'package:gamezone/presentation/screens/home_screen/widget/profile_icon.dart';
-import 'package:gamezone/presentation/screens/home_screen/widget/weeks_trend_card.dart';
-import 'package:gamezone/presentation/screens/monthly_all_transaction/screen/monthly_all_transaction_screen.dart';
-
 import 'package:flutter/material.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gamezone/presentation/screens/home_screen/widget/menu_icon.dart';
 import 'package:intl/intl.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -19,9 +9,6 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final homeState = ref.watch(homeProvider);
-    final homeController = ref.read(homeProvider.notifier);
-
     return Scaffold(
       extendBodyBehindAppBar: true,
       extendBody: true,
@@ -79,7 +66,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            actions: [ProfileIcon()],
+            actions: [MenuIcon()],
           ),
           // BODY CONTENT
           SliverToBoxAdapter(
@@ -100,84 +87,10 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-
-                  MonthDetailsCard(),
-                  const SizedBox(height: 20),
-
-                  AnimattedSensexCard(),
-
-                  const SizedBox(height: 30),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Recent Transactions',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      homeState.expenseList.isEmpty
-                          ? SizedBox.shrink()
-                          : InkWell(
-                              focusColor: Colors.transparent,
-                              splashColor: Colors.transparent,
-                              hoverColor: Colors.transparent,
-                              highlightColor: Colors.transparent,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        MonthlyAllTransactionScreen(),
-                                  ),
-                                );
-                              },
-                              child: Text(
-                                "View All",
-                                style: TextStyle(
-                                  color: AppColors.appGreen,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                    ],
-                  ),
                 ],
               ),
             ),
           ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            sliver: SliverList.separated(
-              itemBuilder: (context, index) => ExpenseIncomeCards(index: index),
-              // ignore: unnecessary_underscores
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemCount: homeState.expenseList.length >= 10
-                  ? 10
-                  : homeState.expenseList.length,
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: SpendingTrendsCard(
-                // You can pass any number of values here, and it will draw the bars dynamically
-                data: homeState.monthGraph,
-                summaryText: homeController.getSpendingTrend(
-                  homeState.monthExpense.length >= 2
-                      ? homeState.monthExpense.sublist(
-                          homeState.monthExpense.length - 2,
-                        )
-                      : homeState.monthExpense,
-                ),
-              ),
-            ),
-          ),
-
-          SliverToBoxAdapter(child: SizedBox(height: 100)),
         ],
       ),
     );
