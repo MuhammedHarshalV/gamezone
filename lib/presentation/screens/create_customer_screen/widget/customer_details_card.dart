@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gamezone/controller/add_customer_controller/add_customer_controller.dart';
 
 class CustomerDetailsCard extends ConsumerWidget {
   const CustomerDetailsCard({super.key});
@@ -8,6 +9,8 @@ class CustomerDetailsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+
+    final addCustomerController = ref.read(addCustomerProvider.notifier);
 
     return Container(
       width: double.infinity,
@@ -44,6 +47,10 @@ class CustomerDetailsCard extends ConsumerWidget {
                     TextField(
                       keyboardType: TextInputType.name,
                       textInputAction: TextInputAction.next,
+                      controller: addCustomerController.customerNameController,
+                      onChanged: (value) {
+                        addCustomerController.updateCustomerName(value);
+                      },
                       decoration: InputDecoration(
                         hintText: 'Enter customer name',
                         hintStyle: TextStyle(
@@ -93,6 +100,10 @@ class CustomerDetailsCard extends ConsumerWidget {
                     TextField(
                       keyboardType: TextInputType.phone,
                       textInputAction: TextInputAction.done,
+                      controller: addCustomerController.customerPhoneController,
+                      onChanged: (value) {
+                        addCustomerController.updateCustomerPhone(value);
+                      },
                       decoration: InputDecoration(
                         hintText: 'Enter phone number',
                         hintStyle: TextStyle(

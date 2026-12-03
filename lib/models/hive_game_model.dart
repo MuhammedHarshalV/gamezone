@@ -1,3 +1,5 @@
+import 'package:gamezone/models/hive_snack_model.dart';
+
 class HiveGameModel {
   String id;
   String gameName;
@@ -38,6 +40,64 @@ class HiveGameModel {
       extension30Price: map['extension30Price'] ?? 0,
       extension60Price: map['extension60Price'] ?? 0,
       gameImage: map['gameImage'] ?? '',
+    );
+  }
+}
+
+class GameDailyModel {
+  String id;
+  String gameName;
+  String customerName;
+  int phoneNumber;
+  String standardTime;
+  int standardAmount;
+  String extensionTime;
+  int extensionAmount;
+  String startingTime;
+  List<SnackSelectionModel> snackList;
+
+  GameDailyModel({
+    required this.id,
+    required this.gameName,
+    required this.customerName,
+    required this.phoneNumber,
+    required this.standardTime,
+    required this.standardAmount,
+    required this.extensionTime,
+    required this.extensionAmount,
+    required this.startingTime,
+    required this.snackList,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'gameName': gameName,
+      'customerName': customerName,
+      'phoneNumber': phoneNumber,
+      'standardTime': standardTime,
+      'standardAmount': standardAmount,
+      'extensionTime': extensionTime,
+      'extensionAmount': extensionAmount,
+      'startingTime': startingTime,
+      'snackList': snackList.map((snack) => snack.toMap()).toList(),
+    };
+  }
+
+  factory GameDailyModel.fromMap(Map<dynamic, dynamic> map) {
+    return GameDailyModel(
+      id: map['id'] ?? '',
+      gameName: map['gameName'] ?? '',
+      customerName: map['customerName'] ?? '',
+      phoneNumber: map['phoneNumber'] ?? 0,
+      standardTime: map['standardTime'] ?? '',
+      standardAmount: map['standardAmount'] ?? 0,
+      extensionTime: map['extensionTime'] ?? '',
+      extensionAmount: map['extensionAmount'] ?? 0,
+      startingTime: map['startingTime'] ?? '',
+      snackList: (map['snackList'] as List? ?? [])
+          .map((snack) => SnackSelectionModel.fromMap(snack))
+          .toList(),
     );
   }
 }
