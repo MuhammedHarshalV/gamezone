@@ -54,6 +54,7 @@ class GameDailyModel {
   String extensionTime;
   int extensionAmount;
   String startingTime;
+  String gameImage;
   List<SnackSelectionModel> snackList;
 
   GameDailyModel({
@@ -67,6 +68,7 @@ class GameDailyModel {
     required this.extensionAmount,
     required this.startingTime,
     required this.snackList,
+    required this.gameImage,
   });
 
   Map<String, dynamic> toMap() {
@@ -80,6 +82,7 @@ class GameDailyModel {
       'extensionTime': extensionTime,
       'extensionAmount': extensionAmount,
       'startingTime': startingTime,
+      'gameImage': gameImage,
       'snackList': snackList.map((snack) => snack.toMap()).toList(),
     };
   }
@@ -95,6 +98,7 @@ class GameDailyModel {
       extensionTime: map['extensionTime'] ?? '',
       extensionAmount: map['extensionAmount'] ?? 0,
       startingTime: map['startingTime'] ?? '',
+      gameImage: map['gameImage'] ?? '',
       snackList: (map['snackList'] as List? ?? [])
           .map((snack) => SnackSelectionModel.fromMap(snack))
           .toList(),

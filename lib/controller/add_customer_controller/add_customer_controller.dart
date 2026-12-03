@@ -103,9 +103,8 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
   }
 
   void setInstantTime() {
-    final parsedTime = DateFormat('HH:mm').parse(state.startTime);
-    final displayTime = DateFormat('hh:mm a').format(parsedTime);
-    state = state.copyWith(startTime: displayTime, timeType: 'instant');
+    final formattedTime = DateFormat('HH:mm').format(DateTime.now());
+    state = state.copyWith(startTime: formattedTime, timeType: 'instant');
   }
 
   void setCustomTime(String time) {
@@ -187,6 +186,7 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
         extensionTime: state.extensionTime,
         extensionAmount: state.extensionPrice,
         startingTime: state.startTime,
+        gameImage: state.selectedGame.first.gameImage,
         snackList: state.snackList
             .where((snack) => snack.bookedCount > 0)
             .map(
@@ -227,8 +227,6 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
 
     await box.put('gameDaily', games);
   }
-
-
 
   // Update customer save status
   void updateCustomerSave(bool value) {

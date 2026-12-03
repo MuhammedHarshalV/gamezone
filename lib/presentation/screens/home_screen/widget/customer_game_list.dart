@@ -1,0 +1,319 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gamezone/core/themes/colors.dart';
+import 'package:gamezone/models/hive_game_model.dart';
+import 'package:intl/intl.dart';
+
+class SessionCard extends StatelessWidget {
+  final GameDailyModel game;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+
+  const SessionCard({
+    super.key,
+    this.onEdit,
+    this.onDelete,
+    required this.game,
+  });
+
+  static const Color cyan = Color(0xFF00E5FF);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final snacksCount = game.snackList.fold<int>(
+      0,
+      (total, snack) => total + snack.bookedCount,
+    );
+    final snacksPrice = game.snackList.fold<int>(
+      0,
+      (total, snack) => total + (snack.snackPrice * snack.bookedCount),
+    );
+    final totalGamePrice = game.standardAmount + game.extensionAmount;
+    final status = getGameStatus(game);
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.onSurface.withValues(alpha: 0.12)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            children: [
+              game.gameImage.isNotEmpty && File(game.gameImage).existsSync()
+                  ? Image.file(
+                      File(game.gameImage),
+                      fit: BoxFit.cover,
+                      height: 100.h,
+                      width: double.infinity,
+                      errorBuilder: (_, __, ___) => Icon(
+                        Icons.sports_esports_rounded,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    )
+                  : Container(
+                      height: 100.h,
+                      color: colors.onSurface.withValues(alpha: .15),
+                      child: Center(
+                        child: Icon(
+                          Icons.sports_esports_rounded,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+              Positioned(
+                top: 8.h,
+                left: 8.h,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: status == "DONE"
+                        ? Colors.purple
+                        : Color.fromARGB(255, 3, 143, 8),
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  child: Text(
+                    status,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          game.gameName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: colors.onSurface,
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+
+                      Text(
+                        "₹${totalGamePrice}",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.onSurface,
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 5.h),
+
+                  Text(
+                    game.customerName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: cyan,
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+
+                  SizedBox(height: 3.h),
+
+                  Text(
+                    game.phoneNumber.toString(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant,
+                      fontSize: 11.sp,
+                    ),
+                  ),
+
+                  const Spacer(),
+
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      color: colors.onSurface.withValues(alpha: .05),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "${game.standardTime} STANDARD",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: colors.onSurface,
+                            fontSize: 10.sp,
+                          ),
+                        ),
+                        Text(
+                          "${game.extensionTime} EXTENSION",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: colors.onSurface,
+                            fontSize: 10.sp,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 3),
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      color: const Color.fromARGB(255, 3, 143, 8),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Start Time: ${DateFormat('hh:mm a').format(parseGameTime(game.startingTime))}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppColors.appWhite,
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          '${snacksCount} snacks',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: colors.onSurfaceVariant,
+                            fontSize: 11.sp,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '₹$snacksPrice',
+                        style: TextStyle(
+                          color: cyan,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const Spacer(),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      _actionButton(context, Icons.edit_outlined, onEdit),
+                      SizedBox(width: 8.w),
+                      _actionButton(context, Icons.delete_outline, onDelete),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  DateTime parseGameTime(String time) {
+    try {
+      return DateFormat('HH:mm').parseStrict(time);
+    } catch (_) {
+      return DateFormat('hh:mm a').parseStrict(time);
+    }
+  }
+
+  Widget _actionButton(
+    BuildContext context,
+    IconData icon,
+    VoidCallback? onTap,
+  ) {
+    final colors = Theme.of(context).colorScheme;
+
+    return SizedBox(
+      width: 30.h,
+      height: 30.h,
+      child: Material(
+        color: colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(6),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(6),
+          child: Icon(icon, color: colors.onSurfaceVariant, size: 16),
+        ),
+      ),
+    );
+  }
+
+  String getGameStatus(GameDailyModel game) {
+    DateTime startTime;
+
+    try {
+      startTime = DateFormat('HH:mm').parse(game.startingTime);
+    } catch (e) {
+      startTime = DateFormat('hh:mm a').parse(game.startingTime);
+    }
+
+    final standardMinutes =
+        int.tryParse(game.standardTime.split(' ').first) ?? 0;
+
+    final extensionMinutes =
+        int.tryParse(game.extensionTime.split(' ').first) ?? 0;
+
+    final now = DateTime.now();
+
+    final sessionEnd = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      startTime.hour,
+      startTime.minute,
+    ).add(Duration(minutes: standardMinutes + extensionMinutes));
+
+    return now.isAfter(sessionEnd) ? 'DONE' : 'ACTIVE';
+  }
+}

@@ -21,12 +21,11 @@ class MenuIcon extends StatelessWidget {
           width: 40,
           height: 40,
 
-          border: Border.all(color: AppColors.appWhite, width: 1.5),
           borderRadius: BorderRadius.circular(360),
           color: Colors.white.withValues(alpha: 0.15),
           child: ClipOval(
             child: Icon(
-              Icons.person_2_outlined,
+              Icons.menu_outlined,
               color: AppColors.appWhite,
               size: 20,
             ),
