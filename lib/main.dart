@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:gamezone/core/themes/theme.dart';
 
 import 'package:gamezone/presentation/screens/splash_screen/splash_screen.dart';
@@ -11,6 +12,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Hive.initFlutter();
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(ProviderScope(child: const MyApp()));
 }
 

@@ -70,10 +70,7 @@ class SessionCard extends StatelessWidget {
                 top: 8.h,
                 left: 8.h,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 8.h, vertical: 4.h),
                   decoration: BoxDecoration(
                     color: status == "DONE"
                         ? Colors.purple
@@ -95,7 +92,7 @@ class SessionCard extends StatelessWidget {
 
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(10),
+              padding: EdgeInsets.all(10.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
 
@@ -157,7 +154,7 @@ class SessionCard extends StatelessWidget {
 
                   Container(
                     width: double.infinity,
-                    padding: EdgeInsets.all(5),
+                    padding: EdgeInsets.all(5.h),
                     decoration: BoxDecoration(
                       color: colors.onSurface.withValues(alpha: .05),
                       borderRadius: BorderRadius.circular(6),
@@ -188,12 +185,14 @@ class SessionCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(height: 3),
+                  SizedBox(height: 3.h),
                   Container(
                     width: double.infinity,
-                    padding: EdgeInsets.all(5),
+                    padding: EdgeInsets.all(5.h),
                     decoration: BoxDecoration(
-                      color: const Color.fromARGB(255, 3, 143, 8),
+                      color: status == "DONE"
+                          ? Colors.red
+                          : const Color.fromARGB(255, 3, 143, 8),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Column(
@@ -283,7 +282,7 @@ class SessionCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(6),
-          child: Icon(icon, color: colors.onSurfaceVariant, size: 16),
+          child: Icon(icon, color: colors.onSurfaceVariant, size: 16.sp),
         ),
       ),
     );

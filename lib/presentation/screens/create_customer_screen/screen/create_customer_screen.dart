@@ -28,7 +28,6 @@ class CreateCustomerScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
     final customerState = ref.watch(addCustomerProvider);
-    final customerController = ref.read(addCustomerProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(

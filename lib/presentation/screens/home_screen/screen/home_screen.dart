@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gamezone/controller/home_screen/home_screen_controller.dart';
 import 'package:gamezone/models/hive_game_model.dart';
+import 'package:gamezone/presentation/screens/edit_customer_screen/screen/edit_customer_screen.dart';
 import 'package:gamezone/presentation/screens/home_screen/widget/customer_game_list.dart';
 import 'package:gamezone/presentation/screens/home_screen/widget/menu_icon.dart';
+import 'package:gamezone/presentation/screens/home_screen/widget/today_revenue_card.dart';
 import 'package:intl/intl.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -86,18 +88,19 @@ class HomeScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 10),
+                    SizedBox(height: 5.h),
 
                     Text(
                       'Today, ${DateFormat('d MMM yyyy').format(DateTime.now())}',
 
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurface,
-                        fontSize: 26,
+                        fontSize: 20.sp,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 5.h),
+                    TodayRevenueWidget(),
                   ],
                 ),
               ),
@@ -110,7 +113,12 @@ class HomeScreen extends ConsumerWidget {
                   return SessionCard(
                     game: game,
                     onEdit: () {
-                      // Edit session
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => EditCustomerScreen(game: game),
+                        ),
+                      );
                     },
                     onDelete: () async {
                       final confirm = await showDeleteGameDialog(context, game);
