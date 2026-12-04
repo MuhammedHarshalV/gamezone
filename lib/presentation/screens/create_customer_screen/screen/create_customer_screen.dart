@@ -55,7 +55,7 @@ class CreateCustomerScreen extends ConsumerWidget {
             ),
             const SizedBox(width: 12),
             const Text(
-              'Game Zone',
+              'Arena World',
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gamezone/presentation/screens/history_screen/widget/developer_footer.dart';
+
+import 'package:gamezone/presentation/screens/history_screen/widget/game_pdf_card.dart';
+import 'package:gamezone/presentation/screens/history_screen/widget/pdf_button.dart';
 
 class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key});
@@ -49,14 +53,14 @@ class HistoryScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
-                    Icons.account_balance_wallet,
+                    Icons.sports_esports_outlined,
                     color: Colors.white,
                     size: 24,
                   ),
                 ),
                 SizedBox(width: 12),
                 const Text(
-                  'Game Zone',
+                  'Arena World',
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -67,6 +71,15 @@ class HistoryScreen extends ConsumerWidget {
               ],
             ),
           ),
+          SliverToBoxAdapter(child: CheckoutSummaryScreen()),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10),
+              child: CreatePdfButton(),
+            ),
+          ),
+          SliverToBoxAdapter(child: const DeveloperFooter()),
+          SliverToBoxAdapter(child: SizedBox(height: 70)),
         ],
       ),
     );

@@ -62,14 +62,14 @@ class HomeScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
-                      Icons.account_balance_wallet,
+                      Icons.sports_esports_outlined,
                       color: Colors.white,
                       size: 24,
                     ),
                   ),
                   const SizedBox(width: 12),
                   const Text(
-                    'Game Zone',
+                    'Arena World',
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
