@@ -105,48 +105,83 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              sliver: SliverGrid(
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final game = homeState.gameList[index];
-                  return SessionCard(
-                    game: game,
-                    onEdit: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => EditCustomerScreen(game: game),
-                        ),
-                      );
-                    },
-                    onDelete: () async {
-                      final confirm = await showDeleteGameDialog(context, game);
-
-                      if (confirm) {
-                        await ref
-                            .read(homeProvider.notifier)
-                            .deleteGame(game.id);
-
-                        if (!context.mounted) return;
-
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Session deleted successfully'),
+            homeState.gameList.isEmpty
+                ? SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.sports_esports_outlined,
+                            size: 55.sp,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant
+                                .withValues(alpha: 0.5),
                           ),
+                          SizedBox(height: 12.h),
+                          Text(
+                            'No customers added today',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    sliver: SliverGrid(
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final game = homeState.gameList[index];
+                        return SessionCard(
+                          game: game,
+                          onEdit: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    EditCustomerScreen(game: game),
+                              ),
+                            );
+                          },
+                          onDelete: () async {
+                            final confirm = await showDeleteGameDialog(
+                              context,
+                              game,
+                            );
+
+                            if (confirm) {
+                              await ref
+                                  .read(homeProvider.notifier)
+                                  .deleteGame(game.id);
+
+                              if (!context.mounted) return;
+
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Session deleted successfully'),
+                                ),
+                              );
+                            }
+                          },
                         );
-                      }
-                    },
-                  );
-                }, childCount: homeState.gameList.length),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  mainAxisExtent: 330.h,
-                ),
-              ),
-            ),
+                      }, childCount: homeState.gameList.length),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                        mainAxisExtent: 330.h,
+                      ),
+                    ),
+                  ),
             SliverToBoxAdapter(child: SizedBox(height: 100)),
           ],
         ),

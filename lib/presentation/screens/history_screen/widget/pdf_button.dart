@@ -278,6 +278,7 @@ class CreatePdfButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
+    final gameState = ref.watch(homeProvider);
 
     return Row(
       children: [
@@ -285,7 +286,8 @@ class CreatePdfButton extends ConsumerWidget {
           child: SizedBox(
             height: 50,
             child: ElevatedButton.icon(
-              onPressed: () => createPdf(context, ref),
+              onPressed: () =>
+                  gameState.gameList.isEmpty ? null : createPdf(context, ref),
               icon: const Icon(Icons.picture_as_pdf_outlined, size: 20),
               label: Text(
                 'CREATE PDF',
@@ -313,7 +315,8 @@ class CreatePdfButton extends ConsumerWidget {
           child: SizedBox(
             height: 50,
             child: ElevatedButton.icon(
-              onPressed: () => createImage(context, ref),
+              onPressed: () =>
+                  gameState.gameList.isEmpty ? null : createImage(context, ref),
               icon: const Icon(Icons.image_outlined, size: 20),
               label: Text(
                 'CREATE IMAGE',
