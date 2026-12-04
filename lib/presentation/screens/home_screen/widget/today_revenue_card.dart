@@ -9,7 +9,7 @@ class TodayRevenueWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final homeState = ref.watch(homeProvider);
-    final colors = Theme.of(context).colorScheme;
+   
 
     final gameRevenue = homeState.gameList.fold<int>(
       0,

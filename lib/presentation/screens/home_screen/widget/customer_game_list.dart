@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gamezone/core/themes/colors.dart';
 import 'package:gamezone/models/hive_game_model.dart';
+import 'package:gamezone/models/hive_snack_model.dart';
 import 'package:intl/intl.dart';
 
 class SessionCard extends StatelessWidget {
@@ -218,14 +219,37 @@ class SessionCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Flexible(
-                        child: Text(
-                          '${snacksCount} snacks',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: colors.onSurfaceVariant,
-                            fontSize: 11.sp,
-                          ),
+                        child: Row(
+                          children: [
+                            InkWell(
+                              splashColor: Colors.transparent,
+                              highlightColor: Colors.transparent,
+                              hoverColor: Colors.transparent,
+                              focusColor: Colors.transparent,
+
+                              onTap: () {
+                                showSnackPopup(context, game.snackList);
+                              },
+                              child: Row(
+                                children: [
+                                  Text(
+                                    '${snacksCount} snacks ',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: colors.onSurfaceVariant,
+                                      fontSize: 11.sp,
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.arrow_forward_ios,
+                                    size: 9.sp,
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       Text(
@@ -314,5 +338,100 @@ class SessionCard extends StatelessWidget {
     ).add(Duration(minutes: standardMinutes + extensionMinutes));
 
     return now.isAfter(sessionEnd) ? 'DONE' : 'ACTIVE';
+  }
+
+  void showSnackPopup(
+    BuildContext context,
+    List<SnackSelectionModel> snackList,
+  ) {
+    final colors = Theme.of(context).colorScheme;
+
+    showDialog(
+      context: context,
+      barrierColor: Colors.transparent,
+      builder: (context) {
+        return Dialog(
+          alignment: Alignment.center,
+          insetPadding: EdgeInsets.symmetric(horizontal: 60.w),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          child: Container(
+            width: 220.w,
+            height: 150.h,
+            padding: EdgeInsets.all(8.w),
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(
+                color: colors.primary.withValues(alpha: 0.5),
+                width: 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.15),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+
+            child: snackList.isEmpty
+                ? const Center(child: Text('No snacks'))
+                : ListView.separated(
+                    padding: EdgeInsets.all(10.w),
+                    itemCount: snackList.length,
+                    separatorBuilder: (_, _) => SizedBox(height: 8.h),
+                    itemBuilder: (context, index) {
+                      final snack = snackList[index];
+
+                      return Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8.r),
+                            child: SizedBox(
+                              height: 38.h,
+                              width: 38.w,
+                              child:
+                                  snack.snackPhoto.isNotEmpty &&
+                                      File(snack.snackPhoto).existsSync()
+                                  ? Image.file(
+                                      File(snack.snackPhoto),
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Icon(
+                                      Icons.fastfood_outlined,
+                                      color: colors.onSurface,
+                                    ),
+                            ),
+                          ),
+                          SizedBox(width: 10.w),
+                          Expanded(
+                            child: Text(
+                              snack.snackname,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                color: colors.onSurface,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            'x ${snack.bookedCount}',
+                            style: TextStyle(
+                              fontSize: 13.sp,
+                              color: colors.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+          ),
+        );
+      },
+    );
   }
 }
