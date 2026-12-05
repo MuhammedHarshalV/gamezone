@@ -43,8 +43,7 @@ class SplashNotifierController extends StateNotifier<SplashState> {
   Future<void> checkDailyDate() async {
     final prefs = await SharedPreferences.getInstance();
 
-    final storedDate = '2026-12-02';
-    //   prefs.getString('stored_date');
+    final storedDate = prefs.getString('stored_date');
     final currentDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
     if (storedDate == currentDate) {
@@ -64,7 +63,7 @@ class SplashNotifierController extends StateNotifier<SplashState> {
 
     // Save the previous day's image before clearing Hive.
     if (games.isNotEmpty) {
-      await saveDailyImage(games, storedDate);
+      await saveDailyImage(games, storedDate!);
     }
 
     // Clear only after image saving succeeds.

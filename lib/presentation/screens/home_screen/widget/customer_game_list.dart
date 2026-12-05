@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:gamezone/core/themes/colors.dart';
 import 'package:gamezone/models/hive_game_model.dart';
 import 'package:gamezone/models/hive_snack_model.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SessionCard extends StatelessWidget {
   final GameDailyModel game;
@@ -141,14 +143,43 @@ class SessionCard extends StatelessWidget {
 
                   SizedBox(height: 3.h),
 
-                  Text(
-                    game.phoneNumber.toString(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: colors.onSurfaceVariant,
-                      fontSize: 11.sp,
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        game.phoneNumber.toString(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.onSurfaceVariant,
+                          fontSize: 11.sp,
+                        ),
+                      ),
+                      Spacer(),
+                      InkWell(
+                        splashColor: Colors.transparent,
+                        highlightColor: Colors.transparent,
+                        focusColor: Colors.transparent,
+                        hoverColor: Colors.transparent,
+
+                        onTap: () async {
+                          final Uri url = Uri(
+                            scheme: 'tel',
+                            path: '+91${game.phoneNumber.toString()}',
+                          );
+
+                          if (await canLaunchUrl(url)) {
+                            await launchUrl(url); // opens dialer safely
+                          } else {
+                            log('Could not launch dialer');
+                          }
+                        },
+                        child: Icon(
+                          Icons.phone_in_talk_outlined,
+                          color: colors.primary,
+                          size: 15.sp,
+                        ),
+                      ),
+                    ],
                   ),
 
                   const Spacer(),
