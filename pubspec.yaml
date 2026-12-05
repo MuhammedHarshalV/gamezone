@@ -51,6 +51,7 @@ dependencies:
   printing: ^5.15.1
   image: ^4.13.1
   gal: ^3.0.1
+  flutter_contacts: ^2.0.0
 
 dev_dependencies:
   flutter_test:

@@ -1,7 +1,9 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:gamezone/models/contact_model.dart';
 import 'package:gamezone/models/hive_game_model.dart';
 import 'package:gamezone/models/hive_snack_model.dart';
 import 'package:hive/hive.dart';
@@ -13,11 +15,13 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
   AddCustomerController() : super(AddCustomerState()) {
     getCurrentTime();
     getMenuData();
+    getContacts();
   }
 
   final TextEditingController customerNameController = TextEditingController();
 
   final TextEditingController customerPhoneController = TextEditingController();
+  final TextEditingController contactSearchController = TextEditingController();
 
   // Current time in 12-hour format
   void getCurrentTime() {
@@ -206,9 +210,12 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
       log('========== GAME DAILY SAVED ==========');
       log('Saved Value: ${game.toMap()}');
       log('======================================');
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Customer saved successfully.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Customer saved successfully.'),
+          backgroundColor: Colors.lightGreen,
+        ),
+      );
       return true;
     } catch (e) {
       log(e.toString());
@@ -233,10 +240,139 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
     state = state.copyWith(isCustomerSave: value);
   }
 
+  Future<void> getContacts() async {
+    try {
+      final permission = await FlutterContacts.permissions.request(
+        PermissionType.readWrite,
+      );
+
+      if (permission != PermissionStatus.granted) {
+        log('Contact permission denied');
+        return;
+      }
+
+      final contacts = await FlutterContacts.getAll(
+        properties: ContactProperties.allProperties,
+      );
+
+      List<ContactModel> contactList = [];
+
+      for (final contact in contacts) {
+        if (contact.phones.isEmpty) continue;
+
+        final number = contact.phones.first.number.replaceAll(
+          RegExp(r'[^0-9]'),
+          '',
+        );
+
+        final parsedNumber = int.tryParse(number);
+
+        if (parsedNumber == null) continue;
+
+        contactList.add(
+          ContactModel(
+            contactName: contact.displayName ?? '',
+            contactNumber: parsedNumber,
+          ),
+        );
+      }
+
+      state = state.copyWith(contactList: contactList);
+
+      log('Total contacts loaded: ${contactList.length}');
+
+      for (final contact in contactList) {
+        log('Name: ${contact.contactName}, Number: ${contact.contactNumber}');
+      }
+    } catch (e) {
+      log('Get contacts error: $e');
+    }
+  }
+
+  void searchCustomer(String value) {
+    final searchValue = value.toLowerCase().trim();
+
+    if (searchValue.isEmpty) {
+      state = state.copyWith(searchList: []);
+      return;
+    }
+
+    final List<ContactModel> searchList = [];
+
+    for (final contact in state.contactList) {
+      if (contact.contactName.toLowerCase().contains(searchValue) ||
+          contact.contactNumber.toString().contains(searchValue)) {
+        searchList.add(contact);
+      }
+    }
+
+    state = state.copyWith(searchList: searchList);
+  }
+
+  void selectCustomer(ContactModel customer) {
+    state = state.copyWith(
+      customerName: customer.contactName,
+      customerPhone: customer.contactNumber,
+    );
+    customerNameController.text = customer.contactName;
+    customerPhoneController.text = customer.contactNumber.toString();
+    state = state.copyWith(searchList: []);
+  }
+
+  Future<void> saveContact(
+    String name,
+    String number,
+    BuildContext context,
+  ) async {
+    try {
+      final cleanNumber = number.replaceAll(RegExp(r'[^0-9]'), '');
+
+      final existingContact = state.contactList.where((contact) {
+        final existingNumber = contact.contactNumber.toString().replaceAll(
+          RegExp(r'[^0-9]'),
+          '',
+        );
+
+        return existingNumber == cleanNumber;
+      }).firstOrNull;
+
+      if (existingContact != null) {
+        log('Contact already exists: ${existingContact.contactName}');
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Number already exists: ${existingContact.contactName}',
+            ),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return;
+      }
+
+      final newContact = Contact(
+        name: Name(first: name),
+        phones: [Phone(number: number)],
+      );
+
+      final String id = await FlutterContacts.create(newContact);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Contact saved successfully'),
+          backgroundColor: Colors.lightGreen,
+        ),
+      );
+      log('Contact saved successfully. ID: $id');
+    } catch (e) {
+      log('Save contact error: $e');
+    }
+  }
+
   @override
   void dispose() {
     customerNameController.dispose();
     customerPhoneController.dispose();
+    contactSearchController.dispose();
     super.dispose();
   }
 }

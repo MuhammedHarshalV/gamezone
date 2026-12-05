@@ -9,6 +9,7 @@ import 'package:gamezone/presentation/common_widgets/glass_container.dart';
 import 'package:gamezone/presentation/screens/create_customer_screen/widget/customer_details_card.dart';
 import 'package:gamezone/presentation/screens/create_customer_screen/widget/game_selection_card.dart';
 import 'package:gamezone/presentation/screens/create_customer_screen/widget/ledger_widget_card.dart';
+import 'package:gamezone/presentation/screens/create_customer_screen/widget/search_contact_card.dart';
 import 'package:gamezone/presentation/screens/create_customer_screen/widget/snack_selelction_card.dart';
 import 'package:gamezone/presentation/screens/create_customer_screen/widget/time_selection_card.dart';
 
@@ -28,6 +29,7 @@ class CreateCustomerScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
     final customerState = ref.watch(addCustomerProvider);
+    final customerController = ref.read(addCustomerProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(
@@ -91,13 +93,55 @@ class CreateCustomerScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildFieldLabel(
+                'SEARCH CUSTOMER',
+                isRequired: false,
+                context: context,
+              ),
+              SizedBox(height: 6.h),
+              SearchContactCard(),
+              SizedBox(height: 24.h),
+              _buildFieldLabel(
                 'CUSTOMER DETAILS',
                 isRequired: true,
                 context: context,
               ),
               SizedBox(height: 6.h),
               CustomerDetailsCard(),
-              const SizedBox(height: 24),
+              SizedBox(height: 24.h),
+              InkWell(
+                splashColor: Colors.transparent,
+                highlightColor: Colors.transparent,
+                hoverColor: Colors.transparent,
+                focusColor: Colors.transparent,
+
+                onTap: () {
+                  if (customerState.customerName.isNotEmpty &&
+                      customerState.customerPhone.toString().isNotEmpty) {
+                    customerController.saveContact(
+                      customerState.customerName,
+                      customerState.customerPhone.toString(),context
+                    );
+                  }
+                },
+                child: Container(
+                  height: 50.h,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primary,
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    'Save Customer',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 24.h),
               _buildFieldLabel(
                 'GAME & ALLOCATION',
                 isRequired: true,
@@ -262,9 +306,9 @@ class CreateCustomerScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: colors.secondaryContainer.withOpacity(0.55),
+        color: colors.secondaryContainer.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.secondary.withOpacity(0.25)),
+        border: Border.all(color: colors.secondary.withValues(alpha: 0.25)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

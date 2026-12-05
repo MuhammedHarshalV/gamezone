@@ -1,3 +1,4 @@
+import 'package:gamezone/models/contact_model.dart';
 import 'package:gamezone/models/hive_game_model.dart';
 import 'package:gamezone/models/hive_snack_model.dart';
 
@@ -13,7 +14,8 @@ class AddCustomerState {
   final bool isCustomerSave;
   final bool isDropdownOpen;
   String timeType;
-
+  final List<ContactModel> contactList;
+  final List<ContactModel> searchList;
   List<SnackSelectionModel> snackList;
   List<HiveGameModel> gameList;
   List<HiveGameModel> selectedGame;
@@ -24,6 +26,8 @@ class AddCustomerState {
     this.isDropdownOpen = false,
     this.snackList = const [],
     this.gameList = const [],
+    this.contactList = const [],
+    this.searchList = const [],
     this.customerName = '',
     this.customerPhone = 0,
     this.gameName = '',
@@ -45,6 +49,9 @@ class AddCustomerState {
     int? customerPhone,
     String? gameName,
     String? startTime,
+    List<ContactModel>? contactList,
+    List<ContactModel>? searchList,
+
     String? standardTime,
     int? standardPrice,
     String? extensionTime,
@@ -59,6 +66,9 @@ class AddCustomerState {
       selectedGame: selectedGame ?? this.selectedGame,
       gameName: gameName ?? this.gameName,
       startTime: startTime ?? this.startTime,
+      contactList: contactList ?? this.contactList,
+      searchList: searchList ?? this.searchList,
+
       standardTime: standardTime ?? this.standardTime,
       standardPrice: standardPrice ?? this.standardPrice,
       extensionTime: extensionTime ?? this.extensionTime,

@@ -282,7 +282,7 @@ class MenuScreen extends ConsumerWidget {
         : (isDark ? const Color(0xFF1E293B) : Colors.white);
 
     final borderColor = isActive
-        ? accentColor.withOpacity(0.7)
+        ? accentColor.withValues(alpha: 0.7)
         : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0));
 
     return Container(
@@ -304,8 +304,8 @@ class MenuScreen extends ConsumerWidget {
         boxShadow: [
           BoxShadow(
             color: isActive
-                ? accentColor.withOpacity(isDark ? 0.15 : 0.12)
-                : Colors.black.withOpacity(isDark ? 0.08 : 0.035),
+                ? accentColor.withValues(alpha: isDark ? 0.15 : 0.12)
+                : Colors.black.withValues(alpha: isDark ? 0.08 : 0.035),
             blurRadius: isActive ? 14 : 8,
             offset: const Offset(0, 4),
           ),
@@ -322,7 +322,7 @@ class MenuScreen extends ConsumerWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: isActive
-                      ? accentColor.withOpacity(0.13)
+                      ? accentColor.withValues(alpha: 0.13)
                       : (isDark
                             ? const Color(0xFF111827)
                             : const Color(0xFFF1F5F9)),
@@ -339,7 +339,7 @@ class MenuScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
                 decoration: BoxDecoration(
                   color: isActive
-                      ? accentColor.withOpacity(0.13)
+                      ? accentColor.withValues(alpha: 0.13)
                       : (isDark
                             ? const Color(0xFF111827)
                             : const Color(0xFFF1F5F9)),
