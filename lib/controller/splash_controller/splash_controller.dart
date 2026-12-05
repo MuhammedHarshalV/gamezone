@@ -43,7 +43,8 @@ class SplashNotifierController extends StateNotifier<SplashState> {
   Future<void> checkDailyDate() async {
     final prefs = await SharedPreferences.getInstance();
 
-    final storedDate = prefs.getString('stored_date');
+    final storedDate = '2026-12-02';
+    //   prefs.getString('stored_date');
     final currentDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
     if (storedDate == currentDate) {
@@ -63,7 +64,7 @@ class SplashNotifierController extends StateNotifier<SplashState> {
 
     // Save the previous day's image before clearing Hive.
     if (games.isNotEmpty) {
-      await saveDailyImage(games);
+      await saveDailyImage(games, storedDate);
     }
 
     // Clear only after image saving succeeds.
@@ -74,10 +75,13 @@ class SplashNotifierController extends StateNotifier<SplashState> {
     log('Daily games cleared and date updated successfully.');
   }
 
-  static Future<void> saveDailyImage(List<GameDailyModel> games) async {
+  static Future<void> saveDailyImage(
+    List<GameDailyModel> games,
+    String date,
+  ) async {
     if (games.isEmpty) return;
 
-    final bytes = await generatePdf(games);
+    final bytes = await generatePdf(games, date);
 
     final raster = await Printing.raster(bytes, pages: [0], dpi: 200).first;
 
@@ -106,7 +110,10 @@ class SplashNotifierController extends StateNotifier<SplashState> {
     log('Daily summary image saved to gallery');
   }
 
-  static Future<Uint8List> generatePdf(List<GameDailyModel> games) async {
+  static Future<Uint8List> generatePdf(
+    List<GameDailyModel> games,
+    String date,
+  ) async {
     final pdf = pw.Document();
 
     int gameTotal = 0;
@@ -146,7 +153,9 @@ class SplashNotifierController extends StateNotifier<SplashState> {
 
     final grandTotal = gameTotal + snackTotal;
 
-    final today = DateFormat('EEEE, MMMM dd, yyyy').format(DateTime.now());
+    final formattedDate = DateFormat(
+      'EEEE, MMMM dd, yyyy',
+    ).format(DateFormat('yyyy-MM-dd').parse(date));
 
     pdf.addPage(
       pw.MultiPage(
@@ -176,7 +185,7 @@ class SplashNotifierController extends StateNotifier<SplashState> {
 
           pw.Center(
             child: pw.Text(
-              today,
+              formattedDate,
               style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold),
             ),
           ),
