@@ -13,6 +13,10 @@ Future<void> main() async {
 
   await Hive.initFlutter();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await Hive.openBox('snackTable');
+  await Hive.openBox('gameTable');
+  await Hive.openBox('gameDailyTable');
+  await Hive.openBox('monthlyGameTable');
   runApp(ProviderScope(child: const MyApp()));
 }
 

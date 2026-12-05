@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gamezone/core/themes/colors.dart';
+import 'package:gamezone/presentation/common_widgets/glass_container.dart';
 import 'package:gamezone/presentation/screens/history_screen/widget/developer_footer.dart';
 
 import 'package:gamezone/presentation/screens/history_screen/widget/game_pdf_card.dart';
 import 'package:gamezone/presentation/screens/history_screen/widget/pdf_button.dart';
+import 'package:gamezone/presentation/screens/monthly_screen/screen/monthly_history_screen.dart';
 
 class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key});
@@ -70,6 +73,26 @@ class HistoryScreen extends ConsumerWidget {
                 ),
               ],
             ),
+            actions: [
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => MonthlyHistoryScreen(),
+                    ),
+                  );
+                },
+                child: GlassContainer(
+                  padding: EdgeInsets.all(7),
+                  child: Icon(
+                    Icons.shopping_bag_outlined,
+                    color: AppColors.appWhite,
+                  ),
+                ),
+              ),
+              SizedBox(width: 10),
+            ],
           ),
           SliverToBoxAdapter(child: CheckoutSummaryScreen()),
           SliverToBoxAdapter(

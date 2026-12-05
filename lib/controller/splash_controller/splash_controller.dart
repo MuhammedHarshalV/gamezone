@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
 import 'package:gamezone/controller/splash_controller/splash_state.dart';
 import 'package:gamezone/models/hive_game_model.dart';
+import 'package:gamezone/models/monthly_game_model.dart';
 import 'package:image/image.dart' as img;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -29,8 +30,6 @@ class SplashNotifierController extends StateNotifier<SplashState> {
   }
 
   Future<void> checkInitialRoute() async {
-    await Future.delayed(const Duration(seconds: 2));
-
     try {
       await checkDailyDate();
     } catch (e) {
@@ -64,6 +63,7 @@ class SplashNotifierController extends StateNotifier<SplashState> {
     // Save the previous day's image before clearing Hive.
     if (games.isNotEmpty) {
       await saveDailyImage(games, storedDate!);
+      await saveMonthlyGames(games, storedDate);
     }
 
     // Clear only after image saving succeeds.
@@ -291,6 +291,37 @@ class SplashNotifierController extends StateNotifier<SplashState> {
         ],
       ),
     );
+  }
+
+  //monthly game saving
+  Future<void> saveMonthlyGames(List<GameDailyModel> games, String date) async {
+    final box = Hive.box('monthlyGameTable');
+
+    final monthYear = DateFormat(
+      'MMMM-yyyy',
+    ).format(DateFormat('yyyy-MM-dd').parse(date));
+
+    final List<MonthlyGameModel> monthlyList = [];
+
+    for (final item in box.values) {
+      monthlyList.add(
+        MonthlyGameModel.fromMap(Map<String, dynamic>.from(item)),
+      );
+    }
+
+    final index = monthlyList.indexWhere((e) => e.monthYear == monthYear);
+
+    if (index != -1) {
+      monthlyList[index].games.addAll(games);
+    } else {
+      monthlyList.add(MonthlyGameModel(monthYear: monthYear, games: games));
+    }
+
+    await box.clear();
+
+    for (int i = 0; i < monthlyList.length; i++) {
+      await box.put(i, monthlyList[i].toMap());
+    }
   }
 }
 
