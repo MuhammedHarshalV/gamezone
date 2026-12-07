@@ -1,18 +1,19 @@
 import 'dart:developer';
 
+import 'package:file_saver/file_saver.dart';
 import 'package:flutter/services.dart';
-import 'package:gal/gal.dart';
+
 import 'package:gamezone/controller/splash_controller/splash_state.dart';
 import 'package:gamezone/models/hive_game_model.dart';
 import 'package:gamezone/models/monthly_game_model.dart';
-import 'package:image/image.dart' as img;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
-import 'package:printing/printing.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SplashNotifierController extends StateNotifier<SplashState> {
@@ -62,7 +63,7 @@ class SplashNotifierController extends StateNotifier<SplashState> {
 
     // Save the previous day's image before clearing Hive.
     if (games.isNotEmpty) {
-      await saveDailyImage(games, storedDate!);
+      await saveDailyPdf(games, storedDate!);
       await saveMonthlyGames(games, storedDate);
     }
 
@@ -74,39 +75,26 @@ class SplashNotifierController extends StateNotifier<SplashState> {
     log('Daily games cleared and date updated successfully.');
   }
 
-  static Future<void> saveDailyImage(
+  static Future<void> saveDailyPdf(
     List<GameDailyModel> games,
     String date,
   ) async {
     if (games.isEmpty) return;
 
-    final bytes = await generatePdf(games, date);
+    try {
+      final bytes = await generatePdf(games, date);
 
-    final raster = await Printing.raster(bytes, pages: [0], dpi: 200).first;
+      await FileSaver.instance.saveFile(
+        name: 'Arena_World_$date',
+        bytes: bytes,
+        fileExtension: 'pdf',
+        mimeType: MimeType.pdf,
+      );
 
-    final imageBytes = await raster.toPng();
-
-    final decodedImage = img.decodeImage(imageBytes);
-
-    if (decodedImage == null) {
-      throw Exception('Unable to convert PDF to image');
+      log('Daily PDF saved successfully');
+    } catch (e) {
+      log('PDF save error: $e');
     }
-
-    final whiteImage = img.Image(
-      width: decodedImage.width,
-      height: decodedImage.height,
-      numChannels: 3,
-    );
-
-    img.fill(whiteImage, color: img.ColorRgb8(255, 255, 255));
-
-    img.compositeImage(whiteImage, decodedImage);
-
-    final finalBytes = Uint8List.fromList(img.encodePng(whiteImage));
-
-    await Gal.putImageBytes(finalBytes, album: 'Arena World');
-
-    log('Daily summary image saved to gallery');
   }
 
   static Future<Uint8List> generatePdf(
