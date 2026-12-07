@@ -92,6 +92,25 @@ class SessionCard extends StatelessWidget {
                   ),
                 ),
               ),
+              Positioned(
+                right: 8.h,
+                top: 8.h,
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.h, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: colors.primary,
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  child: Text(
+                    game.psName,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
 
