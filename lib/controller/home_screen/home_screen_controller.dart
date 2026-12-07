@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:gamezone/models/hive_game_model.dart';
@@ -16,6 +18,15 @@ class HomeController extends StateNotifier<HomeState> {
       final box = await Hive.openBox('gameDailyTable');
 
       final List games = box.get('gameDaily', defaultValue: []);
+      for (int i = 0; i < games.length; i++) {
+        log('---------- Game $i ----------');
+
+        final Map game = Map.from(games[i]);
+
+        game.forEach((key, value) {
+          log('$key : $value');
+        });
+      }
 
       final gameList = games.map((game) {
         return GameDailyModel.fromMap(game);

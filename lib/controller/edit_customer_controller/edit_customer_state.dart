@@ -12,18 +12,22 @@ class EditCustomerState {
   final int extensionPrice;
   final bool isCustomerUpdate;
   final bool isDropdownOpen;
-  String timeType;
+  final String timeType;
+  final String psName;
 
-  List<SnackSelectionModel> snackList;
-  List<HiveGameModel> gameList;
-  List<HiveGameModel> selectedGame;
+  final List<SnackSelectionModel> snackList;
+  final List<HiveGameModel> gameList;
+  final List<HiveGameModel> selectedGame;
+  final List<GameDailyModel> psGameList;
 
   EditCustomerState({
+    this.psName = '',
     this.timeType = '',
     this.selectedGame = const [],
     this.isDropdownOpen = false,
     this.snackList = const [],
     this.gameList = const [],
+    this.psGameList = const [],
     this.customerName = '',
     this.customerPhone = 0,
     this.gameName = '',
@@ -36,11 +40,13 @@ class EditCustomerState {
   });
 
   EditCustomerState copyWith({
+    String? psName,
     String? timeType,
     bool? isDropdownOpen,
     List<SnackSelectionModel>? snackList,
     List<HiveGameModel>? gameList,
     List<HiveGameModel>? selectedGame,
+    List<GameDailyModel>? psGameList,
     String? customerName,
     int? customerPhone,
     String? gameName,
@@ -52,6 +58,7 @@ class EditCustomerState {
     bool? isCustomerUpdate,
   }) {
     return EditCustomerState(
+      psName: psName ?? this.psName,
       timeType: timeType ?? this.timeType,
       isDropdownOpen: isDropdownOpen ?? this.isDropdownOpen,
       customerName: customerName ?? this.customerName,
@@ -66,6 +73,7 @@ class EditCustomerState {
       isCustomerUpdate: isCustomerUpdate ?? this.isCustomerUpdate,
       snackList: snackList ?? this.snackList,
       gameList: gameList ?? this.gameList,
+      psGameList: psGameList ?? this.psGameList,
     );
   }
 }

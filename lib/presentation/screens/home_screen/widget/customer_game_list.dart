@@ -75,9 +75,11 @@ class SessionCard extends StatelessWidget {
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.h, vertical: 4.h),
                   decoration: BoxDecoration(
-                    color: status == "DONE"
+                    color: status == 'DONE'
                         ? Colors.purple
-                        : Color.fromARGB(255, 3, 143, 8),
+                        : status == 'ACTIVE'
+                        ? Colors.green
+                        : Colors.orange,
                     borderRadius: BorderRadius.circular(5),
                   ),
                   child: Text(
@@ -222,9 +224,11 @@ class SessionCard extends StatelessWidget {
                     width: double.infinity,
                     padding: EdgeInsets.all(5.h),
                     decoration: BoxDecoration(
-                      color: status == "DONE"
-                          ? Colors.red
-                          : const Color.fromARGB(255, 3, 143, 8),
+                      color: status == 'DONE'
+                          ? Colors.purple
+                          : status == 'ACTIVE'
+                          ? Colors.green
+                          : Colors.orange,
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Column(
@@ -344,31 +348,52 @@ class SessionCard extends StatelessWidget {
   }
 
   String getGameStatus(GameDailyModel game) {
-    DateTime startTime;
-
     try {
-      startTime = DateFormat('HH:mm').parse(game.startingTime);
+      DateTime startTime;
+
+      try {
+        startTime = DateFormat('HH:mm').parseStrict(game.startingTime);
+      } catch (_) {
+        startTime = DateFormat('hh:mm a').parseStrict(game.startingTime);
+      }
+
+      int getMinutes(String time) {
+        final value = int.tryParse(time.split(' ').first) ?? 0;
+
+        if (time.toLowerCase().contains('hour') ||
+            time.toLowerCase().contains('hr')) {
+          return value * 60;
+        }
+
+        return value;
+      }
+
+      final totalMinutes =
+          getMinutes(game.standardTime) + getMinutes(game.extensionTime);
+
+      final now = DateTime.now();
+
+      final sessionStart = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        startTime.hour,
+        startTime.minute,
+      );
+
+      final sessionEnd = sessionStart.add(Duration(minutes: totalMinutes));
+
+      if (now.isBefore(sessionStart)) {
+        return 'UPCOMING';
+      } else if (now.isBefore(sessionEnd)) {
+        return 'ACTIVE';
+      } else {
+        return 'DONE';
+      }
     } catch (e) {
-      startTime = DateFormat('hh:mm a').parse(game.startingTime);
+      log('Game status error: $e');
+      return 'UPCOMING';
     }
-
-    final standardMinutes =
-        int.tryParse(game.standardTime.split(' ').first) ?? 0;
-
-    final extensionMinutes =
-        int.tryParse(game.extensionTime.split(' ').first) ?? 0;
-
-    final now = DateTime.now();
-
-    final sessionEnd = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      startTime.hour,
-      startTime.minute,
-    ).add(Duration(minutes: standardMinutes + extensionMinutes));
-
-    return now.isAfter(sessionEnd) ? 'DONE' : 'ACTIVE';
   }
 
   void showSnackPopup(

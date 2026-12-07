@@ -10,6 +10,7 @@ import 'package:gamezone/models/hive_game_model.dart';
 import 'package:gamezone/presentation/common_widgets/glass_container.dart';
 
 import 'package:gamezone/presentation/screens/edit_customer_screen/widget/customer_details_card.dart';
+import 'package:gamezone/presentation/screens/edit_customer_screen/widget/edit_ps_selection_card.dart';
 import 'package:gamezone/presentation/screens/edit_customer_screen/widget/game_selection_card.dart';
 import 'package:gamezone/presentation/screens/edit_customer_screen/widget/ledger_widget_card.dart';
 import 'package:gamezone/presentation/screens/edit_customer_screen/widget/snack_selelction_card.dart';
@@ -101,6 +102,9 @@ class EditCustomerScreen extends ConsumerWidget {
               ),
               SizedBox(height: 6.h),
               EditCustomerDetailsCard(game: game),
+              const SizedBox(height: 24),
+
+              EditPsSelectionCard(game: game),
               const SizedBox(height: 24),
               _buildFieldLabel(
                 'GAME & ALLOCATION',

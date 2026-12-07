@@ -21,26 +21,45 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
   final TextEditingController customerNameController = TextEditingController();
 
   final TextEditingController customerPhoneController = TextEditingController();
+
   final TextEditingController contactSearchController = TextEditingController();
 
   // Current time in 12-hour format
   void getCurrentTime() {
     final now = DateTime.now();
 
-    final hour = now.hour % 12 == 0 ? 12 : now.hour % 12;
-    final minute = now.minute.toString().padLeft(2, '0');
-    final period = now.hour >= 12 ? 'PM' : 'AM';
+    final formattedTime = DateFormat('hh:mm a').format(now);
 
-    state = state.copyWith(
-      startTime: '${hour.toString().padLeft(2, '0')}:$minute $period',
-    );
+    state = state.copyWith(startTime: formattedTime);
   }
 
+  // Load all menu data
   Future<void> getMenuData() async {
+    await fetchGames();
     await getSnacks();
     await getGames();
   }
 
+  // Fetch existing daily bookings
+  Future<void> fetchGames() async {
+    try {
+      final box = await Hive.openBox('gameDailyTable');
+
+      final List games = box.get('gameDaily', defaultValue: []);
+
+      final gameList = games.map((game) {
+        return GameDailyModel.fromMap(game);
+      }).toList();
+
+      state = state.copyWith(psGameList: gameList.reversed.toList());
+
+      selectFirstAvailablePs();
+    } catch (e) {
+      debugPrint('Fetch game list error: $e');
+    }
+  }
+
+  // Fetch snacks
   Future<void> getSnacks() async {
     try {
       final box = await Hive.openBox('snackTable');
@@ -65,27 +84,34 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
     }
   }
 
+  // Fetch games
   Future<void> getGames() async {
-    final box = await Hive.openBox('gameTable');
+    try {
+      final box = await Hive.openBox('gameTable');
 
-    List games = box.get('games', defaultValue: []);
+      List games = box.get('games', defaultValue: []);
 
-    final gameList = games.map((item) {
-      return HiveGameModel.fromMap(item);
-    }).toList();
+      final gameList = games.map((item) {
+        return HiveGameModel.fromMap(item);
+      }).toList();
 
-    state = state.copyWith(gameList: gameList);
+      state = state.copyWith(gameList: gameList);
+    } catch (e) {
+      log('Get games error: $e');
+    }
   }
 
+  // Update customer name
   void updateCustomerName(String value) {
     state = state.copyWith(customerName: value);
   }
 
+  // Update customer phone
   void updateCustomerPhone(String value) {
     state = state.copyWith(customerPhone: int.tryParse(value) ?? 0);
   }
 
-  // Game details
+  // Update selected game and duration
   void updateState({
     String? gameName,
     String? standardTime,
@@ -104,18 +130,29 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
       extensionPrice: extensionPrice,
       selectedGame: selectedGame,
     );
+
+    if (standardTime != null || extensionTime != null) {
+      selectFirstAvailablePs();
+    }
   }
 
+  // Set instant time
   void setInstantTime() {
-    final formattedTime = DateFormat('HH:mm').format(DateTime.now());
+    final formattedTime = DateFormat('hh:mm a').format(DateTime.now());
+
     state = state.copyWith(startTime: formattedTime, timeType: 'instant');
+
+    selectFirstAvailablePs();
   }
 
+  // Set custom time
   void setCustomTime(String time) {
     state = state.copyWith(startTime: time, timeType: 'custom');
+
+    selectFirstAvailablePs();
   }
 
-  //increment snacks count
+  // Increment snack count
   void incrementSnack(int index) {
     final snacks = List<SnackSelectionModel>.from(state.snackList);
 
@@ -134,7 +171,7 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
     state = state.copyWith(snackList: snacks);
   }
 
-  //decrement snack count
+  // Decrement snack count
   void decrementSnack(int index) {
     final snacks = List<SnackSelectionModel>.from(state.snackList);
 
@@ -155,14 +192,17 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
     state = state.copyWith(snackList: snacks);
   }
 
-  //save game to daily list
+  // Save customer
   Future<bool> saveCustomer({required BuildContext context}) async {
     try {
       String? errorMessage;
 
+      // Validate customer details
       if (state.customerName.trim().isEmpty) {
         errorMessage = 'Customer name is required.';
       } else if (state.gameName.trim().isEmpty) {
+        errorMessage = 'Please select a game.';
+      } else if (state.selectedGame.isEmpty) {
         errorMessage = 'Please select a game.';
       } else if (state.standardTime.trim().isEmpty) {
         errorMessage = 'Please select standard time.';
@@ -179,7 +219,22 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
         return false;
       }
 
+      // Validate PlayStation availability
+      final availablePs = getAvailablePs();
+
+      if (state.psName.isEmpty || !availablePs.contains(state.psName)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please select an available PlayStation.'),
+          ),
+        );
+
+        selectFirstAvailablePs();
+        return false;
+      }
+
       state = state.copyWith(isCustomerSave: true);
+
       final game = GameDailyModel(
         id: DateTime.now().microsecondsSinceEpoch.toString(),
         gameName: state.gameName,
@@ -190,7 +245,10 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
         extensionTime: state.extensionTime,
         extensionAmount: state.extensionPrice,
         startingTime: state.startTime,
-        gameImage: state.selectedGame.first.gameImage,
+        gameImage: state.selectedGame.isNotEmpty
+            ? state.selectedGame.first.gameImage
+            : '',
+        psName: state.psName,
         snackList: state.snackList
             .where((snack) => snack.bookedCount > 0)
             .map(
@@ -206,25 +264,33 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
       );
 
       await saveGameDaily(game);
-      // Saved Hive key and value logs
+
+      // Update state immediately after saving
+      state = state.copyWith(psGameList: [...state.psGameList, game]);
+
       log('========== GAME DAILY SAVED ==========');
       log('Saved Value: ${game.toMap()}');
       log('======================================');
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('Customer saved successfully.'),
           backgroundColor: Colors.lightGreen,
         ),
       );
+
+      selectFirstAvailablePs();
+
       return true;
     } catch (e) {
-      log(e.toString());
+      log('Save customer error: $e');
       return false;
     } finally {
       state = state.copyWith(isCustomerSave: false);
     }
   }
 
+  // Save game to Hive
   Future<void> saveGameDaily(GameDailyModel game) async {
     final box = await Hive.openBox('gameDailyTable');
 
@@ -240,6 +306,7 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
     state = state.copyWith(isCustomerSave: value);
   }
 
+  // Get contacts
   Future<void> getContacts() async {
     try {
       final permission = await FlutterContacts.permissions.request(
@@ -280,15 +347,12 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
       state = state.copyWith(contactList: contactList);
 
       log('Total contacts loaded: ${contactList.length}');
-
-      for (final contact in contactList) {
-        log('Name: ${contact.contactName}, Number: ${contact.contactNumber}');
-      }
     } catch (e) {
       log('Get contacts error: $e');
     }
   }
 
+  // Search customer
   void searchCustomer(String value) {
     final searchValue = value.toLowerCase().trim();
 
@@ -309,16 +373,19 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
     state = state.copyWith(searchList: searchList);
   }
 
+  // Select customer
   void selectCustomer(ContactModel customer) {
     state = state.copyWith(
       customerName: customer.contactName,
       customerPhone: customer.contactNumber,
+      searchList: [],
     );
+
     customerNameController.text = customer.contactName;
     customerPhoneController.text = customer.contactNumber.toString();
-    state = state.copyWith(searchList: []);
   }
 
+  // Save contact
   Future<void> saveContact(
     String name,
     String number,
@@ -347,6 +414,7 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
             backgroundColor: Colors.orange,
           ),
         );
+
         return;
       }
 
@@ -356,16 +424,123 @@ class AddCustomerController extends StateNotifier<AddCustomerState> {
       );
 
       final String id = await FlutterContacts.create(newContact);
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('Contact saved successfully'),
           backgroundColor: Colors.lightGreen,
         ),
       );
+
       log('Contact saved successfully. ID: $id');
+
+      await getContacts();
     } catch (e) {
       log('Save contact error: $e');
     }
+  }
+
+  // Select first available PlayStation
+  void selectFirstAvailablePs() {
+    final available = getAvailablePs();
+
+    state = state.copyWith(
+      psName: available.contains(state.psName)
+          ? state.psName
+          : available.isNotEmpty
+          ? available.first
+          : '',
+    );
+  }
+
+  // Get available PlayStations according to booking time
+  List<String> getAvailablePs() {
+    final allPs = ['PS1', 'PS2', 'PS3'];
+
+    if (state.startTime.isEmpty || state.standardTime.isEmpty) {
+      return [];
+    }
+
+    final requestedStart = _parseTime(state.startTime);
+
+    final totalMinutes =
+        _getMinutes(state.standardTime) + _getMinutes(state.extensionTime);
+
+    if (requestedStart == null || totalMinutes <= 0) {
+      return [];
+    }
+
+    final requestedEnd = requestedStart.add(Duration(minutes: totalMinutes));
+
+    final List<String> bookedPs = [];
+
+    for (final game in state.psGameList) {
+      final bookedStart = _parseTime(game.startingTime);
+
+      if (bookedStart == null) continue;
+
+      final bookedMinutes =
+          _getMinutes(game.standardTime) + _getMinutes(game.extensionTime);
+
+      if (bookedMinutes <= 0) continue;
+
+      final bookedEnd = bookedStart.add(Duration(minutes: bookedMinutes));
+
+      // Check time overlap
+      final isOverlapping =
+          requestedStart.isBefore(bookedEnd) &&
+          requestedEnd.isAfter(bookedStart);
+
+      if (isOverlapping &&
+          allPs.contains(game.psName) &&
+          !bookedPs.contains(game.psName)) {
+        bookedPs.add(game.psName);
+      }
+    }
+
+    return allPs.where((ps) => !bookedPs.contains(ps)).toList();
+  }
+
+  // Convert time string to DateTime
+  DateTime? _parseTime(String time) {
+    try {
+      final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
+
+      if (time.toUpperCase().contains('AM') ||
+          time.toUpperCase().contains('PM')) {
+        return DateFormat('yyyy-MM-dd hh:mm a').parse('$today $time');
+      }
+
+      return DateFormat('yyyy-MM-dd HH:mm').parse('$today $time');
+    } catch (e) {
+      log('Time parsing error: $e');
+      return null;
+    }
+  }
+
+  // Convert duration to minutes
+  int _getMinutes(String value) {
+    if (value.trim().isEmpty) return 0;
+
+    final match = RegExp(r'\d+').firstMatch(value);
+
+    if (match == null) return 0;
+
+    final number = int.parse(match.group(0)!);
+    final lower = value.toLowerCase();
+
+    if (lower.contains('hour') || lower.contains('hr')) {
+      return number * 60;
+    }
+
+    return number;
+  }
+
+  // Select PlayStation manually
+  void updatePsName(String value) {
+    if (!getAvailablePs().contains(value)) return;
+
+    state = state.copyWith(psName: value);
   }
 
   @override

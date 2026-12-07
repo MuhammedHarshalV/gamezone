@@ -9,6 +9,7 @@ import 'package:gamezone/presentation/common_widgets/glass_container.dart';
 import 'package:gamezone/presentation/screens/create_customer_screen/widget/customer_details_card.dart';
 import 'package:gamezone/presentation/screens/create_customer_screen/widget/game_selection_card.dart';
 import 'package:gamezone/presentation/screens/create_customer_screen/widget/ledger_widget_card.dart';
+import 'package:gamezone/presentation/screens/create_customer_screen/widget/ps_selelcted_card.dart';
 import 'package:gamezone/presentation/screens/create_customer_screen/widget/search_contact_card.dart';
 import 'package:gamezone/presentation/screens/create_customer_screen/widget/snack_selelction_card.dart';
 import 'package:gamezone/presentation/screens/create_customer_screen/widget/time_selection_card.dart';
@@ -119,7 +120,8 @@ class CreateCustomerScreen extends ConsumerWidget {
                       customerState.customerPhone.toString().isNotEmpty) {
                     customerController.saveContact(
                       customerState.customerName,
-                      customerState.customerPhone.toString(),context
+                      customerState.customerPhone.toString(),
+                      context,
                     );
                   }
                 },
@@ -141,6 +143,9 @@ class CreateCustomerScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              SizedBox(height: 24.h),
+
+              PsSelectorWidget(),
               SizedBox(height: 24.h),
               _buildFieldLabel(
                 'GAME & ALLOCATION',
